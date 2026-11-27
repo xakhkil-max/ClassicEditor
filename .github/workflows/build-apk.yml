@@ -1,4 +1,3 @@
-
 name: Build Classic Editor APK
 
 on:
@@ -35,6 +34,12 @@ jobs:
       - name: Extract project
         run: unzip -q Classic_Editor_v0.3_Phone_Build_Package.zip -d extracted
 
+      - name: Fix Java and Kotlin version
+        working-directory: extracted/ClassicEditor_v0_3
+        run: |
+          sed -i 's/buildFeatures { compose = true }/buildFeatures { compose = true }\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = "17" }/' app/build.gradle.kts
+          grep -n "jvmTarget" app/build.gradle.kts
+
       - name: Build APK
         working-directory: extracted/ClassicEditor_v0_3
         run: gradle --no-daemon assembleDebug
@@ -44,3 +49,4 @@ jobs:
         with:
           name: Classic-Editor-APK
           path: extracted/ClassicEditor_v0_3/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
